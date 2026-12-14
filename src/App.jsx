@@ -53,9 +53,11 @@ export default function App() {
         });
 
         setConnection("connected");
-      } catch (error) {
-        console.error("NGPD database error:", error);
-        setConnection("error");
+       } catch (error) {
+  console.error("NGPD database error:", error);
+  alert("Database Error: " + error.message);
+  setConnection("error");
+  });
       }
     }
 
