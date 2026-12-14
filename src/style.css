@@ -1,0 +1,147 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7f5;
+  color: #1c2b24;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  background: #064e3b;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.language {
+  background: white;
+  color: #064e3b;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero {
+  background: linear-gradient(135deg, #064e3b, #087f5b);
+  color: white;
+  text-align: center;
+  padding: 75px 20px;
+}
+
+.tag {
+  color: #facc15;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.hero h2 {
+  font-size: 22px;
+  margin-bottom: 18px;
+}
+
+.hero p {
+  line-height: 1.7;
+}
+
+.search {
+  width: 90%;
+  max-width: 600px;
+  padding: 16px;
+  margin-top: 30px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 45px 7%;
+}
+
+.dashboard-card {
+  background: white;
+  padding: 30px 15px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.dashboard-card h3 {
+  color: #064e3b;
+  font-size: 17px;
+}
+
+.dashboard-card p {
+  font-size: 35px;
+  margin-top: 15px;
+}
+
+.latest {
+  background: white;
+  margin: 0 7% 40px;
+  padding: 30px;
+  border-radius: 12px;
+}
+
+.latest h2 {
+  color: #064e3b;
+  margin-bottom: 15px;
+}
+
+.latest p {
+  line-height: 1.7;
+}
+
+footer {
+  background: #073b2e;
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  .hero h1 {
+    font-size: 27px;
+  }
+
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 30px 5%;
+    gap: 12px;
+  }
+
+  .dashboard-card {
+    padding: 22px 10px;
+  }
+
+  .latest {
+    margin: 0 5% 30px;
+  }
+}
