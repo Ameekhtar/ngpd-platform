@@ -1,21 +1,31 @@
+
 import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import "./style.css";
 
 export default function App() {
   const [language, setLanguage] = useState("ha");
+
   const [counts, setCounts] = useState({
     states: 0,
     leaders: 0,
     projects: 0,
     budgets: 0
   });
+
   const [connection, setConnection] = useState("checking");
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
+    let mounted = true;
+
     async function loadData() {
       if (!supabase) {
-        setConnection("missing");
+        if (mounted) {
+          setConnection("missing");
+          setLoading(false);
+        }
         return;
       }
 
@@ -29,7 +39,9 @@ export default function App() {
       try {
         const results = await Promise.all(
           tables.map((table) => {
-            let query = supabase.from(table).select("*");
+            let query = supabase
+              .from(table)
+              .select("*");
 
             if (table !== "states") {
               query = query.eq("status", "published");
@@ -39,25 +51,44 @@ export default function App() {
           })
         );
 
-        const error = results.find((result) => result.error);
+        const failed = results.find(
+          (result) => result.error
+        );
 
-        if (error) {
-          throw error.error;
+        if (failed) {
+          throw failed.error;
         }
 
-        setCounts({
-          states: results[0].data.length,
-          leaders: results[1].data.length,
-          projects: results[2].data.length,
-          budgets: results[3].data.length
-        });
-} catch (error) {
-  console.error("NGPD database error:", error);
-  alert("Database Error: " + error.message);
-  setConnection("error");
+        if (mounted) {
+          setCounts({
+            states: results[0].data?.length || 0,
+            leaders: results[1].data?.length || 0,
+            projects: results[2].data?.length || 0,
+            budgets: results[3].data?.length || 0
+          });
+
+          setConnection("connected");
+        }
+
+      } catch (error) {
+        console.error("NGPD Database Error:", error);
+
+        if (mounted) {
+          setConnection("error");
+        }
+
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
+    }
 
     loadData();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const content = {
@@ -65,19 +96,24 @@ export default function App() {
       title: "Nigeria Government Performance Database",
       subtitle: "Bayanan Ayyukan Gwamnati a Najeriya",
       description:
-        "Dandalin samun sahihan bayanai kan shugabanni, ayyukan gwamnati, kasafin kuɗi da ayyukan raya ƙasa.",
+        "Dandalin samun sahihan bayanai kan shugabanni, ayyukan gwamnati, kasafin kudi da ayyukan raya kasa.",
       search: "Nemo shugaba, jiha ko aikin gwamnati...",
       leaders: "Shugabanni",
       projects: "Ayyukan Gwamnati",
-      budgets: "Kasafin Kuɗi",
+      budgets: "Kasafin Kudi",
       states: "Jihohi da FCT",
       latest: "Sabbin Bayanai",
-      connected: "An haɗa da database",
-      checking: "Ana duba haɗin database...",
-      missing: "Ba a saka bayanan haɗin Supabase ba.",
-      error: "An samu matsala wajen haɗawa da database.",
-      note: "Ana tantance bayanai ta hanyar amfani da sahihan majiyoyi."
+      connected: "An hada da database cikin nasara.",
+      checking: "Ana duba hadin database...",
+      missing: "Ba a samu bayanan hadin Supabase ba.",
+      error: "An samu matsala wajen hada database.",
+      note:
+        "Ana tantance bayanai ta hanyar amfani da sahihan majiyoyi.",
+      loading: "Ana loda bayanai...",
+      retry: "Sake bude shafin",
+      welcome: "Barka da zuwa NGPD"
     },
+
     en: {
       title: "Nigeria Government Performance Database",
       subtitle: "Government Performance Information",
@@ -89,11 +125,15 @@ export default function App() {
       budgets: "Budgets",
       states: "States and FCT",
       latest: "Latest Information",
-      connected: "Database connected",
+      connected: "Database connected successfully.",
       checking: "Checking database connection...",
       missing: "Supabase connection details are missing.",
       error: "There was a problem connecting to the database.",
-      note: "Information is checked using reliable sources."
+      note:
+        "Information is checked using reliable sources.",
+      loading: "Loading information...",
+      retry: "Reload page",
+      welcome: "Welcome to NGPD"
     }
   };
 
@@ -108,13 +148,16 @@ export default function App() {
 
   return (
     <main className="app">
+
       <header className="header">
         <div className="logo">NGPD</div>
 
         <button
           className="language"
           onClick={() =>
-            setLanguage(language === "ha" ? "en" : "ha")
+            setLanguage(
+              language === "ha" ? "en" : "ha"
+            )
           }
         >
           {language === "ha" ? "English" : "Hausa"}
@@ -122,19 +165,29 @@ export default function App() {
       </header>
 
       <section className="hero">
-        <p className="tag">NGPD • NIGERIA</p>
+
+        <p className="tag">
+          NGPD • NIGERIA
+        </p>
+
         <h1>{t.title}</h1>
+
         <h2>{t.subtitle}</h2>
+
         <p>{t.description}</p>
 
         <input
           className="search"
           type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
           placeholder={t.search}
         />
+
       </section>
 
       <section className="dashboard">
+
         <div className="dashboard-card">
           <h3>{t.leaders}</h3>
           <p>👤</p>
@@ -158,17 +211,37 @@ export default function App() {
           <p>🇳🇬</p>
           <strong>{counts.states}</strong>
         </div>
+
       </section>
 
       <section className="latest">
+
         <h2>{t.latest}</h2>
-        <p>{connectionText[connection]}</p>
+
+        <p>
+          {loading
+            ? t.loading
+            : connectionText[connection]}
+        </p>
+
+        {connection === "error" && (
+          <button
+            onClick={() => window.location.reload()}
+          >
+            {t.retry}
+          </button>
+        )}
+
       </section>
 
       <footer>
+
         <p>{t.note}</p>
+
         <strong>NGPD © 2026</strong>
+
       </footer>
+
     </main>
   );
 }
