@@ -51,15 +51,11 @@ export default function App() {
           projects: results[2].data.length,
           budgets: results[3].data.length
         });
-
-        setConnection("connected");
-       } catch (error) {
+} catch (error) {
   console.error("NGPD database error:", error);
   alert("Database Error: " + error.message);
   setConnection("error");
-  });
       }
-    }
 
     loadData();
   }, []);
